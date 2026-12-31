@@ -13,7 +13,9 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   buildCurriculumSections,
   getAssignmentKey,
-} from "@/lib/curriculum/build-curriculum-rows";
+} from "@/lib/curriculum/curriculum-data";
+import { formatWeekCount } from "@/lib/curriculum/format-count";
+import { formatYearLabel } from "@/lib/curriculum/format-year";
 import {
   useAssignTeacher,
   useUnassignTeacher,
@@ -60,11 +62,11 @@ export function ProgramAssignmentTable({
 
   const pendingAssignmentKey = pendingMutation
     ? getAssignmentKey(
-      pendingMutation.programId,
-      pendingMutation.subjectId,
-      pendingMutation.yearId,
-      pendingMutation.classId,
-    )
+        pendingMutation.programId,
+        pendingMutation.subjectId,
+        pendingMutation.yearId,
+        pendingMutation.classId,
+      )
     : null;
 
   const handleAssignTeacher = async ({
@@ -157,17 +159,43 @@ export function ProgramAssignmentTable({
     void handleAssignTeacher({ ...slot, teacherId });
   };
 
+  const programHeader = (
+    <div className="flex flex-col gap-2 border-b border-border pb-4">
+      <span className="flex items-center gap-1">
+        <CalendarClock className="text-primary" />
+        <p className="text-sm font-bold text-primary uppercase">Program</p>
+      </span>
+
+      <ProgramsSelect
+        selectedProgramId={programId}
+        onSelectProgram={onSelectProgram}
+      />
+      <p className="text-sm text-muted-foreground">
+        Število ur na teden po letnikih. Kliknite celico ali povlecite
+        učitelja za dodelitev.
+      </p>
+    </div>
+  );
+
   if (programLoading) {
-    return <Skeleton className="h-96 w-full rounded-xl" />;
+    return (
+      <div className="space-y-4 pt-8">
+        {programHeader}
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </div>
+    );
   }
 
   if (programError || !program) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-destructive">
-          Programa ni bilo mogoče naložiti.
-        </CardContent>
-      </Card>
+      <div className="space-y-4 pt-8">
+        {programHeader}
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-destructive">
+            Programa ni bilo mogoče naložiti.
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
@@ -176,42 +204,34 @@ export function ProgramAssignmentTable({
 
   if (years.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          Ta program še nima dodeljenih letnikov.
-        </CardContent>
-      </Card>
+      <div className="space-y-4 pt-8">
+        {programHeader}
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            Ta program še nima dodeljenih letnikov.
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (sections.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          Ta program še nima predmetov.
-        </CardContent>
-      </Card>
+      <div className="space-y-4 pt-8">
+        {programHeader}
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            Ta program še nima predmetov.
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   return (
     <>
       <div className="space-y-4 pt-8">
-        <div className="flex flex-col gap-2 border-b border-border pb-4">
-          <span className="flex items-center gap-1">
-            <CalendarClock className="text-primary" />
-            <p className="text-sm font-bold text-primary uppercase">Program</p>
-          </span>
-
-          <ProgramsSelect
-            selectedProgramId={programId}
-            onSelectProgram={onSelectProgram}
-          />
-          <p className="text-sm text-muted-foreground">
-            Število ur na teden po letnikih. Kliknite celico ali povlecite
-            učitelja za dodelitev.
-          </p>
-        </div>
+        {programHeader}
 
         <Tabs
           key={programId}
@@ -223,7 +243,7 @@ export function ProgramAssignmentTable({
               <TabsTrigger
                 key={section.categoryId}
                 value={String(section.categoryId)}
-                className="min-h-0 w-full px-3 py-2 text-xs whitespace-normal uppercase after:hidden data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none data-active:hover:bg-primary data-active:hover:text-primary-foreground sm:text-sm dark:data-active:bg-primary dark:data-active:text-primary-foreground dark:data-active:hover:bg-primary dark:data-active:hover:text-primary-foreground"
+                className="min-h-0 w-full px-3 py-2 text-center text-xs leading-tight whitespace-normal uppercase after:hidden data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none data-active:hover:bg-primary data-active:hover:text-primary-foreground sm:text-sm md:min-h-11 dark:data-active:bg-primary dark:data-active:text-primary-foreground dark:data-active:hover:bg-primary dark:data-active:hover:text-primary-foreground"
               >
                 {section.categoryName}
               </TabsTrigger>
@@ -249,9 +269,11 @@ export function ProgramAssignmentTable({
                             key={programYear.yearId}
                             className="min-w-35 border-r px-2 py-2 text-center text-xs font-medium last:border-r-0"
                           >
-                            <div>{programYear.year.name}</div>
+                            <div>
+                              {formatYearLabel(programYear.year.year)}
+                            </div>
                             <div className="mt-0.5 font-normal text-muted-foreground">
-                              {programYear.numWeeks} tednov
+                              {formatWeekCount(programYear.numWeeks)}
                             </div>
                           </th>
                         ))}

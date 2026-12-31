@@ -27,6 +27,7 @@ export { useYears } from "./years/queries";
 
 export {
   useCreateProgramYear,
+  useDeleteProgramYear,
   useUpdateProgramYear,
 } from "./program-years/mutations";
 
@@ -47,6 +48,7 @@ export { useAssignTeacher, useUnassignTeacher } from "./assignments/mutations";
 export { additionalActivityKeys } from "./additional-activities/keys";
 export { useAdditionalActivities } from "./additional-activities/queries";
 export {
+  useCreateAdditionalActivity,
   useCreateAdditionalActivityAssignment,
   useDeleteAdditionalActivityAssignment,
 } from "./additional-activities/mutations";

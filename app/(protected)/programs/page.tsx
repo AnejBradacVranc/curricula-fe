@@ -26,6 +26,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import {
+  formatSubjectCount,
+  formatYearCount,
+} from "@/lib/curriculum/format-count";
 import { usePrograms } from "@/lib/queries/programs/queries";
 import { cn } from "@/lib/utils";
 import type { ProgramLean } from "@/types/entities/program";
@@ -118,11 +122,19 @@ export default function ProgramsPage() {
           </div>
 
           <div className={cn("space-x-2", isMobile && "flex self-end")}>
-            <Button type="button" onClick={() => setIsCreateOpen(true)}>
+            <Button
+              type="button"
+              aria-label="Dodaj program"
+              onClick={() => setIsCreateOpen(true)}
+            >
               <Plus />
               {!isMobile && "Dodaj program"}
             </Button>
-            <Button type="button" onClick={() => setIsExtractOpen(true)}>
+            <Button
+              type="button"
+              aria-label="Uvozi program"
+              onClick={() => setIsExtractOpen(true)}
+            >
               <FileUp />
               {!isMobile && "Uvozi"}
             </Button>
@@ -152,7 +164,10 @@ export default function ProgramsPage() {
                 {programs.map((program) => {
                   const yearCount = program.programYears.length;
                   const subjectCount = new Set(
-                    program.programSubjects.map((item) => item.subject),
+                    program.programSubjects.map(
+                      (item) =>
+                        `${item.subject.name}|${item.subject.abbrevation}`,
+                    ),
                   ).size;
 
                   return (
@@ -178,14 +193,12 @@ export default function ProgramsPage() {
                           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                             <span className="inline-flex items-center gap-1">
                               <Layers className="size-3" />
-                              {yearCount}{" "}
-                              {yearCount === 1 ? "letnik" : "letniki"}
+                              {formatYearCount(yearCount)}
                             </span>
                             <span>·</span>
                             <span className="inline-flex items-center gap-1">
                               <BookOpen className="size-3" />
-                              {subjectCount}{" "}
-                              {subjectCount === 1 ? "predmet" : "predmeti"}
+                              {formatSubjectCount(subjectCount)}
                             </span>
                           </div>
                         </div>
