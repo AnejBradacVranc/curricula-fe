@@ -18,6 +18,7 @@ import {
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { TeacherAssignmentsPanel } from "@/app/(protected)/_components/teacher-assignments-panel";
 import { TeacherAvatar } from "@/app/(protected)/teachers/_components/teacher-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,6 @@ import { FileInput } from "@/components/ui/file-input";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatHours } from "@/lib/curriculum/format-hours";
-import { formatClassLabel } from "@/lib/curriculum/format-year";
 import {
   useCreateAdditionalActivityAssignment,
   useDeleteAdditionalActivityAssignment,
@@ -558,48 +558,8 @@ export default function TeacherDetailPage() {
               Predmeti, dodeljeni temu učitelju.
             </CardDescription>
           </CardHeader>
-          <CardContent
-            className={cn(teacher.assignments.length === 0 && "pt-0")}
-          >
-            {teacher.assignments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Ta učitelj še nima dodeljenih predmetov.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border">
-                {teacher.assignments.map((assignment, index) => {
-                  const { class: classRoom, programSubject } = assignment;
-                  const key = [
-                    classRoom.programYear.year.year,
-                    classRoom.label,
-                    programSubject.subject.name,
-                    index,
-                  ].join("-");
-
-                  return (
-                    <li key={key} className="space-y-1 px-3 py-3 text-sm">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="font-medium">
-                          {programSubject.subject.name}
-                        </p>
-                        <Badge variant="outline" className="shrink-0">
-                          {formatHours(programSubject.requiredHours)} h/teden
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {formatClassLabel(
-                          classRoom.programYear.year.year,
-                          classRoom.label,
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {programSubject.subject.category.name}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+          <CardContent>
+            <TeacherAssignmentsPanel teacher={teacher} showHeader={false} />
           </CardContent>
         </Card>
 

@@ -17,6 +17,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { buildCurriculumSections } from "@/lib/curriculum/curriculum-data";
+import {
+  formatSubjectCount,
+  formatWeekCount,
+} from "@/lib/curriculum/format-count";
 import { formatHours, sumHours } from "@/lib/curriculum/format-hours";
 import { formatYearLabel } from "@/lib/curriculum/format-year";
 import { useProgram } from "@/lib/queries/programs/queries";
@@ -96,9 +100,9 @@ function SubjectRows({
         ))}
         <li className="flex items-center justify-between gap-2 bg-muted/20 px-3 py-2 text-sm font-medium">
           <span className="text-xs text-muted-foreground">
-            Skupaj ur / teden
+            Skupaj v kategoriji
           </span>
-          <span className="tabular-nums">{formatHours(totalHours)}</span>
+          <span className="tabular-nums">{formatHours(totalHours)} h</span>
         </li>
       </ul>
     );
@@ -168,7 +172,7 @@ function SubjectRows({
 
           <tr className="bg-muted/20 font-medium">
             <td className="px-4 py-2 text-xs text-muted-foreground">
-              Skupaj ur / teden
+              Skupaj v kategoriji
             </td>
             <td className="px-4 py-2 text-right tabular-nums">
               {formatHours(totalHours)}
@@ -229,7 +233,7 @@ export function ProgramSubjectsTable({
 
   return (
     <>
-      <Card className="min-w-0 overflow-hidden py-0">
+      <Card className="min-w-0 overflow-visible py-0">
         <CardHeader className="border-b py-4">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -240,7 +244,11 @@ export function ProgramSubjectsTable({
               </p>
             </div>
             <div className={isMobile ? "flex shrink-0 self-end" : undefined}>
-              <Button type="button" onClick={openCreateDialog}>
+              <Button
+                type="button"
+                aria-label="Dodaj predmet"
+                onClick={openCreateDialog}
+              >
                 <Plus />
                 {!isMobile && "Dodaj predmet"}
               </Button>
@@ -259,12 +267,12 @@ export function ProgramSubjectsTable({
               defaultValue={String(categorySections[0].categoryId)}
               className="gap-3"
             >
-              <TabsList className="flex min-h-0 w-full flex-col gap-1 p-1 md:flex-row">
+              <TabsList className="flex min-h-0 w-full flex-col gap-1 p-1 md:sticky md:top-16 md:z-20 md:flex-row">
                 {categorySections.map((section) => (
                   <TabsTrigger
                     key={section.categoryId}
                     value={String(section.categoryId)}
-                    className="min-h-0 w-full px-3 py-2 text-xs whitespace-normal uppercase after:hidden data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none data-active:hover:bg-primary data-active:hover:text-primary-foreground sm:text-sm dark:data-active:bg-primary dark:data-active:text-primary-foreground dark:data-active:hover:bg-primary dark:data-active:hover:text-primary-foreground"
+                    className="min-h-0 w-full px-3 py-2 text-center text-xs leading-tight whitespace-normal uppercase after:hidden data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none data-active:hover:bg-primary data-active:hover:text-primary-foreground sm:text-sm md:min-h-11 dark:data-active:bg-primary dark:data-active:text-primary-foreground dark:data-active:hover:bg-primary dark:data-active:hover:text-primary-foreground"
                   >
                     {section.categoryName}
                   </TabsTrigger>
@@ -296,12 +304,17 @@ export function ProgramSubjectsTable({
                           className="border-b px-3 last:border-b-0 sm:px-4"
                         >
                           <AccordionTrigger className="cursor-pointer hover:no-underline">
-                            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 pr-2">
                               <span className="text-md font-semibold tracking-wide text-primary uppercase">
                                 {formatYearLabel(section.programYear.year.year)}
                               </span>
                               <span className="text-xs font-normal text-muted-foreground/80">
-                                · {section.programYear.numWeeks} tednov
+                                · {formatWeekCount(section.programYear.numWeeks)}
+                              </span>
+                              <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
+                                {formatSubjectCount(section.subjects.length)}
+                                {" · "}
+                                {formatHours(section.totalHours)} h
                               </span>
                             </span>
                           </AccordionTrigger>

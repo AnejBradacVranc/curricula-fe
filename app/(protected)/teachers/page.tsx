@@ -121,16 +121,25 @@ export default function TeachersPage() {
           </div>
 
           <div className={cn("space-x-2", isMobile && "flex self-end")}>
-            <Button type="button" onClick={() => setIsCreateOpen(true)}>
+            <Button
+              type="button"
+              aria-label="Dodaj učitelja"
+              onClick={() => setIsCreateOpen(true)}
+            >
               <Plus />
               {!isMobile && "Dodaj učitelja"}
             </Button>
-            <Button type="button" onClick={() => setIsExtractOpen(true)}>
+            <Button
+              type="button"
+              aria-label="Uvozi učitelje"
+              onClick={() => setIsExtractOpen(true)}
+            >
               <FileUp />
               {!isMobile && "Uvozi"}
             </Button>
             <Button
               type="button"
+              aria-label="Izvozi učitelje"
               disabled={isExporting}
               onClick={handleExport}
             >
@@ -186,13 +195,6 @@ export default function TeachersPage() {
                         color={teacher.color}
                       />
                       <div className="min-w-0 flex-1 space-y-1">
-                        <Badge
-                          variant="secondary"
-                          className="gap-1.5 md:hidden flex"
-                        >
-                          <Clock className="size-3" />
-                          {formatHours(teacher.totalHours)}h
-                        </Badge>
                         <p className="font-medium group-hover:text-primary transition-colors">
                           {teacher.name} {teacher.surname}
                         </p>
@@ -203,10 +205,7 @@ export default function TeachersPage() {
                           </p>
                         ) : null}
                       </div>
-                      <Badge
-                        variant="secondary"
-                        className="gap-1.5 hidden md:flex"
-                      >
+                      <Badge variant="secondary" className="gap-1.5">
                         <Clock className="size-3" />
                         {formatHours(teacher.totalHours)}h
                       </Badge>

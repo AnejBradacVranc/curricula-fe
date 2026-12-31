@@ -29,6 +29,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  formatNewSubjectCount,
+  formatSubjectCount,
+  formatWeekCount,
+  formatYearCount,
+} from "@/lib/curriculum/format-count";
 import { formatHours } from "@/lib/curriculum/format-hours";
 import { useCategories } from "@/lib/queries/categories/queries";
 import { useExtractProgram } from "@/lib/queries/extract/mutations";
@@ -273,10 +279,9 @@ export function ExtractProgramDialog({
                   <div className="space-y-1">
                     <h3 className="text-base font-semibold">{preview.name}</h3>
                     <p className="text-xs text-muted-foreground">
-                      {preview.years.length}{" "}
-                      {preview.years.length === 1 ? "letnik" : "letniki"}
+                      {formatYearCount(preview.years.length)}
                       {newSubjectCount > 0
-                        ? ` · ${newSubjectCount} novih predmetov`
+                        ? ` · ${formatNewSubjectCount(newSubjectCount)}`
                         : null}
                     </p>
                   </div>
@@ -296,8 +301,8 @@ export function ExtractProgramDialog({
                           )}
                         </div>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {year.numWeeks} tednov · {year.subjects.length}{" "}
-                          predmetov
+                          {formatWeekCount(year.numWeeks)} ·{" "}
+                          {formatSubjectCount(year.subjects.length)}
                         </span>
                       </div>
 

@@ -31,6 +31,7 @@ import { setTeacherDragData } from "./drag";
 
 export function TeachersPanel() {
   const [detailTeacherId, setDetailTeacherId] = useState<number | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [draggingTeacherId, setDraggingTeacherId] = useState<number | null>(
     null,
   );
@@ -72,7 +73,7 @@ export function TeachersPanel() {
               <Badge variant="secondary">{filteredTeachers.length}</Badge>
             </div>
             <CardDescription>
-              Povlecite učitelja na predmet za dodelitev.
+              Kliknite celico ali povlecite učitelja za dodelitev.
             </CardDescription>
           </div>
 
@@ -156,7 +157,10 @@ export function TeachersPanel() {
                           data-no-drag
                           className="h-auto cursor-pointer px-0 text-xs mt-2"
                           draggable={false}
-                          onClick={() => setDetailTeacherId(teacher.id)}
+                          onClick={() => {
+                            setDetailTeacherId(teacher.id);
+                            setDetailOpen(true);
+                          }}
                         >
                           Prikaži več
                           <ArrowRight />
@@ -200,13 +204,9 @@ export function TeachersPanel() {
 
       <TeacherDetailDialog
         teacherId={detailTeacherId}
-        open={detailTeacherId !== null}
+        open={detailOpen}
         additionalActivities={additionalActivities}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDetailTeacherId(null);
-          }
-        }}
+        onOpenChange={setDetailOpen}
       />
     </>
   );

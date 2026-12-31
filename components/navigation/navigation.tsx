@@ -192,7 +192,13 @@ export function Navigation() {
               ))}
 
               {!isLoading && isAuthenticated && (
-                <Button variant="outline" size="sm" onClick={handleLogout}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label="Odjava"
+                  title="Odjava"
+                  onClick={handleLogout}
+                >
                   <LogOut />
                 </Button>
               )}

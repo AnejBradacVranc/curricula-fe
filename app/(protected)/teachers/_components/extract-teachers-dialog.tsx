@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FileInput } from "@/components/ui/file-input";
+import { formatTeacherCount } from "@/lib/curriculum/format-count";
 import { useExtractTeachers } from "@/lib/queries/extract/mutations";
 import { useCreateTeachers } from "@/lib/queries/teachers/mutations";
 import type { ExtractedTeacher } from "@/types";
@@ -83,7 +84,7 @@ export function ExtractTeachersDialog({
         })),
       });
       toast.success("Učitelji so bili uspešno uvoženi.", {
-        description: `${preview.length} učiteljev`,
+        description: formatTeacherCount(preview.length),
       });
       onOpenChange(false);
     } catch {
@@ -121,8 +122,7 @@ export function ExtractTeachersDialog({
             <div className="overflow-hidden rounded-md border">
               <div className="border-b bg-muted/20 px-3 py-2">
                 <p className="text-sm font-medium">
-                  {preview.length}{" "}
-                  {preview.length === 1 ? "učitelj" : "učiteljev"}
+                  {formatTeacherCount(preview.length)}
                 </p>
               </div>
               <div className="max-h-64 overflow-y-auto">

@@ -70,6 +70,10 @@ export function CurriculumCell({
                 teacher={assignment?.teacher}
                 disabled={disabled}
                 isLoading={isLoading}
+                assignLabel={`Dodeli učitelja za ${formatClassLabel(
+                  programSubject.programYear.year.year,
+                  programClass.label,
+                )} · ${programSubject.subject.name}`}
                 onAssign={(teacherId) => onAssign(programClass.id, teacherId)}
                 onClick={() => {
                   onClick(programClass.id);

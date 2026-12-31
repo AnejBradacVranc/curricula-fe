@@ -13,6 +13,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  formatSubjectCount,
+  formatYearCount,
+} from "@/lib/curriculum/format-count";
 import { useProgram } from "@/lib/queries/programs/queries";
 
 function ProgramDetailSkeleton() {
@@ -23,12 +27,8 @@ function ProgramDetailSkeleton() {
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 rounded-xl" />
-        ))}
-      </div>
       <Skeleton className="h-48 w-full rounded-xl" />
+      <Skeleton className="h-80 w-full rounded-xl" />
     </div>
   );
 }
@@ -38,6 +38,10 @@ export default function ProgramPage() {
   const programId = Number(params.id);
 
   const { data: program, isLoading, isError } = useProgram(programId);
+  const yearCount = program?.programYears.length ?? 0;
+  const subjectCount = program
+    ? new Set(program.programSubjects.map((item) => item.subjectId)).size
+    : 0;
 
   if (isLoading) {
     return (
@@ -89,7 +93,11 @@ export default function ProgramPage() {
               {program.name}
             </h1>
           </div>
-          <p className="text-sm text-muted-foreground">Urejanje programa</p>
+          <p className="text-sm text-muted-foreground">
+            {formatYearCount(yearCount)}
+            {" · "}
+            {formatSubjectCount(subjectCount)}
+          </p>
         </div>
 
         <ProgramYearsSection programId={programId} />

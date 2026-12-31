@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { formatWeekCount } from "@/lib/curriculum/format-count";
 import {
   formatClassLabel,
   formatYearLabel,
@@ -64,6 +65,7 @@ export function ProgramYearsSection({ programId }: ProgramYearsSectionProps) {
             </div>
             <Button
               type="button"
+              aria-label="Dodaj letnik"
               onClick={() => setIsCreateProgramYearOpen(true)}
             >
               <Plus />
@@ -89,7 +91,7 @@ export function ProgramYearsSection({ programId }: ProgramYearsSectionProps) {
                       {formatYearLabel(programYear.year.year)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {programYear.numWeeks} tednov
+                      {formatWeekCount(programYear.numWeeks)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center">
@@ -108,7 +110,7 @@ export function ProgramYearsSection({ programId }: ProgramYearsSectionProps) {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      className="text-muted-foreground"
+                      className="text-muted-foreground hover:text-destructive"
                       aria-label={`Odstrani ${formatYearLabel(programYear.year.year)}`}
                       onClick={() => setDeletingProgramYear(programYear)}
                     >
@@ -118,6 +120,11 @@ export function ProgramYearsSection({ programId }: ProgramYearsSectionProps) {
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  {programYear.classes.length === 0 ? (
+                    <p className="mr-1 text-xs text-muted-foreground">
+                      Ni razredov
+                    </p>
+                  ) : null}
                   {programYear.classes.map((programClass) => {
                     const label = formatClassLabel(
                       programYear.year.year,

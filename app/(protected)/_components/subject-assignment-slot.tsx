@@ -18,6 +18,7 @@ type SubjectAssignmentSlotProps = {
   onAssign: (teacherId: number) => void;
   onRemove: () => void;
   onClick: () => void;
+  assignLabel?: string;
 };
 
 export function SubjectAssignmentSlot({
@@ -27,10 +28,11 @@ export function SubjectAssignmentSlot({
   onAssign,
   onRemove,
   onClick,
+  assignLabel = "Dodeli učitelja",
 }: SubjectAssignmentSlotProps) {
   const [isDragOver, setIsDragOver] = useState(false);
 
-  function handleDragOver(event: React.DragEvent<HTMLDivElement>) {
+  function handleDragOver(event: React.DragEvent<HTMLElement>) {
     if (disabled) {
       return;
     }
@@ -41,12 +43,12 @@ export function SubjectAssignmentSlot({
     setIsDragOver(true);
   }
 
-  function handleDragLeave(event: React.DragEvent<HTMLDivElement>) {
+  function handleDragLeave(event: React.DragEvent<HTMLElement>) {
     event.stopPropagation();
     setIsDragOver(false);
   }
 
-  function handleDrop(event: React.DragEvent<HTMLDivElement>) {
+  function handleDrop(event: React.DragEvent<HTMLElement>) {
     event.preventDefault();
     event.stopPropagation();
     setIsDragOver(false);
@@ -83,21 +85,32 @@ export function SubjectAssignmentSlot({
           !teacherColor && "bg-muted",
           isLoading && "opacity-60",
           isDragOver &&
-          (teacherColor
-            ? "ring-2 ring-primary"
-            : "border-primary bg-accent text-accent-foreground"),
+            (teacherColor
+              ? "ring-2 ring-primary"
+              : "border-primary bg-accent text-accent-foreground"),
         )}
       >
-        {teacherColor ? (
-          <span
-            className="size-2 shrink-0 rounded-full ring-1 ring-foreground/10"
-            style={{ backgroundColor: teacherColor }}
-            aria-hidden
-          />
-        ) : null}
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {teacher.name} {teacher.surname}
-        </span>
+        <button
+          type="button"
+          disabled={disabled || isLoading}
+          aria-label={`Zamenjaj učitelja: ${teacher.name} ${teacher.surname}`}
+          onClick={onClick}
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-2 text-left",
+            !disabled && !isLoading && "cursor-pointer",
+          )}
+        >
+          {teacherColor ? (
+            <span
+              className="size-2 shrink-0 rounded-full ring-1 ring-foreground/10"
+              style={{ backgroundColor: teacherColor }}
+              aria-hidden
+            />
+          ) : null}
+          <span className="min-w-0 flex-1 truncate font-medium">
+            {teacher.name} {teacher.surname}
+          </span>
+        </button>
         {isLoading ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
         ) : (
@@ -117,34 +130,32 @@ export function SubjectAssignmentSlot({
   }
 
   return (
-    <div
+    <button
+      type="button"
+      disabled={disabled || isLoading}
+      aria-label={assignLabel}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onClick={() => {
-        if (disabled || isLoading) {
-          return;
-        }
-        onClick();
-      }}
+      onClick={onClick}
       className={cn(
-        "rounded-lg border border-dashed border-muted-foreground text-muted-foreground transition-colors",
+        "w-full rounded-lg border border-dashed border-muted-foreground text-left text-muted-foreground transition-colors",
         "px-2 py-2 text-[0.7rem]",
         !disabled &&
-        !isLoading &&
-        "cursor-pointer hover:border-primary hover:bg-accent hover:text-accent-foreground",
+          !isLoading &&
+          "cursor-pointer hover:border-primary hover:bg-accent hover:text-accent-foreground",
         isDragOver && "border-primary bg-accent text-accent-foreground",
-        isLoading && "opacity-60",
+        (disabled || isLoading) && "opacity-60",
       )}
     >
       {isLoading ? (
         <span className="flex items-center gap-2">
           <Loader2 className="size-4 animate-spin" />
-          Dodeljevanje...
+          Dodeljevanje…
         </span>
       ) : (
         "Klikni ali povleci"
       )}
-    </div>
+    </button>
   );
 }

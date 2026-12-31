@@ -76,6 +76,7 @@ export function TeacherSelectDialog({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Išči po imenu ali e-pošti …"
               className="pl-8"
+              aria-label="Išči učitelje"
               autoFocus
             />
           </div>
