@@ -9,6 +9,7 @@ export interface TeacherDetailAdditionalActivityAssignment {
 }
 
 export interface TeacherDetailCategory {
+  id: number;
   name: string;
 }
 
@@ -18,13 +19,20 @@ export interface TeacherDetailSubject {
   category: TeacherDetailCategory;
 }
 
+export interface TeacherDetailProgram {
+  id: number;
+  name: string;
+}
+
 export interface TeacherDetailProgramSubject {
   requiredHours: string | number;
+  program: TeacherDetailProgram;
   subject: TeacherDetailSubject;
 }
 
 export interface TeacherDetailYear {
-  name: string;
+  id: number;
+  year: number;
 }
 
 export interface TeacherDetailProgramYear {
@@ -46,7 +54,7 @@ export interface TeacherDetail {
   id: number;
   name: string;
   surname: string;
-  email: string;
+  email: string | null;
   color: string | null;
   profileImage: string | null;
   schoolId: number;

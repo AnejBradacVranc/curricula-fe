@@ -25,7 +25,7 @@ export default function AssignmentsPage() {
             />
           </div>
 
-          <aside className="hidden min-h-0 w-full flex-col md:flex lg:sticky lg:top-18 lg:h-[calc(100vh-5.5rem)]">
+          <aside className="flex max-h-[28rem] min-h-0 w-full flex-col md:max-h-none lg:sticky lg:top-18 lg:h-[calc(100vh-5.5rem)]">
             <TeachersPanel />
           </aside>
         </div>

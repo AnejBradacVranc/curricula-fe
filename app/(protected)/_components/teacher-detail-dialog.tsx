@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  BookOpen,
   ExternalLink,
   Mail,
   Plus,
@@ -30,16 +29,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TeacherAssignmentsPanel } from "@/app/(protected)/_components/teacher-assignments-panel";
+import { AdditionalActivitySelect } from "@/components/additional-activity-select";
 import {
   useCreateAdditionalActivityAssignment,
   useDeleteAdditionalActivityAssignment,
@@ -88,7 +82,7 @@ export function TeacherDetailDialog({
     isLoading,
     isError,
   } = useTeacher(teacherId ?? 0, {
-    enabled: open && teacherId != null,
+    enabled: teacherId != null,
   });
 
   const createAssignment = useCreateAdditionalActivityAssignment();
@@ -163,11 +157,6 @@ export function TeacherDetailDialog({
     ? deleteAssignment.variables?.additionalActivityId
     : null;
 
-  const activityItems = additionalActivities.map((activity) => ({
-    value: String(activity.id),
-    label: activity.name,
-  }));
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[min(88vh,800px)] w-full max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
@@ -192,15 +181,20 @@ export function TeacherDetailDialog({
                     <p>
                       {teacher.name} {teacher.surname}
                     </p>
-                    <Link href={`/teachers/${teacherId}`}>
+                    <Link
+                      href={`/teachers/${teacher.id}`}
+                      aria-label={`Odpri stran učitelja ${teacher.name} ${teacher.surname}`}
+                    >
                       <ExternalLink className="size-5 text-primary" />
                     </Link>
                   </div>
                 </DialogTitle>
-                <DialogDescription className="flex items-center gap-1.5">
-                  <Mail className="size-3.5 shrink-0" />
-                  {teacher.email}
-                </DialogDescription>
+                {teacher.email ? (
+                  <DialogDescription className="flex items-center gap-1.5">
+                    <Mail className="size-3.5 shrink-0" />
+                    {teacher.email}
+                  </DialogDescription>
+                ) : null}
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-lg border bg-border">
@@ -230,55 +224,10 @@ export function TeacherDetailDialog({
             <div className="min-h-0 flex-1 overflow-hidden">
               <ScrollArea className="h-full">
                 <div className="space-y-4 px-4 py-3">
-                  <section className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-medium">
-                      <BookOpen className="size-4 text-primary" />
-                      Dodelitve ({teacher.assignments.length})
-                    </div>
-
-                    {teacher.assignments.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        Ta učitelj še nima dodeljenih predmetov.
-                      </p>
-                    ) : (
-                      <ul className="divide-y divide-border rounded-lg border">
-                        {teacher.assignments.map((assignment, index) => {
-                          const { class: classRoom, programSubject } =
-                            assignment;
-                          const assignmentKey = [
-                            classRoom.programYear.year.name,
-                            classRoom.label,
-                            programSubject.subject.name,
-                            index,
-                          ].join("-");
-
-                          return (
-                            <li
-                              key={assignmentKey}
-                              className="space-y-1 px-3 py-3 text-sm"
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <p className="font-medium">
-                                  {programSubject.subject.name}
-                                </p>
-                                <Badge variant="outline" className="shrink-0">
-                                  {formatHours(programSubject.requiredHours)}{" "}
-                                  h/teden
-                                </Badge>
-                              </div>
-                              <p className="text-xs text-muted-foreground">
-                                {classRoom.programYear.year.name} · razred{" "}
-                                {classRoom.label}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {programSubject.subject.category.name}
-                              </p>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </section>
+                  <TeacherAssignmentsPanel
+                    teacher={teacher}
+                    tabsKey={teacher.id}
+                  />
 
                   <Separator />
 
@@ -303,38 +252,14 @@ export function TeacherDetailDialog({
                               <FieldLabel htmlFor="additional-activity">
                                 Dejavnost
                               </FieldLabel>
-                              <Select
-                                value={field.value || null}
-                                onValueChange={(value) =>
-                                  field.onChange(
-                                    value == null ? "" : String(value),
-                                  )
-                                }
-                                disabled={
-                                  isSubmitting ||
-                                  additionalActivities.length === 0
-                                }
-                                modal={false}
-                                items={activityItems}
-                              >
-                                <SelectTrigger
-                                  id="additional-activity"
-                                  className="w-full"
-                                  aria-invalid={fieldState.invalid}
-                                >
-                                  <SelectValue placeholder="Izberite dejavnost …" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {additionalActivities.map((activity) => (
-                                    <SelectItem
-                                      key={activity.id}
-                                      value={String(activity.id)}
-                                    >
-                                      {activity.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                              <AdditionalActivitySelect
+                                id="additional-activity"
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                activities={additionalActivities}
+                                disabled={isSubmitting}
+                                invalid={fieldState.invalid}
+                              />
                               {fieldState.invalid ? (
                                 <FieldError errors={[fieldState.error]} />
                               ) : null}

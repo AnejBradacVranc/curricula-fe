@@ -18,6 +18,7 @@ import {
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { TeacherAssignmentsPanel } from "@/app/(protected)/_components/teacher-assignments-panel";
 import { TeacherAvatar } from "@/app/(protected)/teachers/_components/teacher-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,14 +35,9 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
+import { AdditionalActivitySelect } from "@/components/additional-activity-select";
+import { FileInput } from "@/components/ui/file-input";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatHours } from "@/lib/curriculum/format-hours";
 import {
@@ -86,11 +82,7 @@ export default function TeacherDetailPage() {
   const params = useParams();
   const teacherId = Number(params.id);
 
-  const {
-    data: teacher = null,
-    isLoading,
-    isError,
-  } = useTeacher(teacherId);
+  const { data: teacher = null, isLoading, isError } = useTeacher(teacherId);
 
   const updateTeacherMutation = useUpdateTeacher(teacherId);
   const exportPdfMutation = useExportTeacherPdf();
@@ -131,7 +123,7 @@ export default function TeacherDetailPage() {
     form.reset({
       name: data.name,
       surname: data.surname,
-      email: data.email,
+      email: data.email ?? "",
       color: data.color ?? "",
     });
     setProfileImage(undefined);
@@ -197,7 +189,7 @@ export default function TeacherDetailPage() {
         data: {
           name: values.name,
           surname: values.surname,
-          email: values.email,
+          email: values.email || null,
           color: values.color || null,
         },
         profileImage,
@@ -236,11 +228,6 @@ export default function TeacherDetailPage() {
     deleteAdditionalActivityAssignment.isPending
       ? deleteAdditionalActivityAssignment.variables?.additionalActivityId
       : null;
-
-  const activityItems = additionalActivities.map((activity) => ({
-    value: String(activity.id),
-    label: activity.name,
-  }));
 
   if (isLoading) {
     return (
@@ -299,10 +286,12 @@ export default function TeacherDetailPage() {
                 <h1 className="text-2xl font-semibold tracking-tight">
                   {teacher.name} {teacher.surname}
                 </h1>
-                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Mail className="size-3.5 shrink-0" />
-                  {teacher.email}
-                </p>
+                {teacher.email ? (
+                  <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Mail className="size-3.5 shrink-0" />
+                    {teacher.email}
+                  </p>
+                ) : null}
               </div>
             </div>
             <Button
@@ -406,22 +395,18 @@ export default function TeacherDetailPage() {
                     </div>
                   ) : null}
                   <div className="space-y-1.5">
-                    <input
-                      //key={profileImageInputKey}
-                      className="block w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground"
+                    <FileInput
                       id="teacher-profile-image"
-                      type="file"
                       accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                      onChange={(event) => {
-                        setProfileImage(event.target.files?.[0] ?? undefined);
-                      }}
+                      buttonLabel="Izberi sliko"
+                      emptyLabel="Slika ni izbrana"
+                      file={profileImage instanceof File ? profileImage : null}
                       disabled={isSubmitting || profileImage === null}
+                      onFileChange={(nextFile) => {
+                        setProfileImage(nextFile ?? undefined);
+                      }}
                     />
-                    {profileImage instanceof File ? (
-                      <p className="truncate text-xs text-muted-foreground">
-                        Izbrano: {profileImage.name}
-                      </p>
-                    ) : profileImage === null ? (
+                    {profileImage === null ? (
                       <p className="text-xs text-muted-foreground">
                         Slika bo odstranjena ob shranjevanju.
                       </p>
@@ -573,46 +558,8 @@ export default function TeacherDetailPage() {
               Predmeti, dodeljeni temu učitelju.
             </CardDescription>
           </CardHeader>
-          <CardContent
-            className={cn(teacher.assignments.length === 0 && "pt-0")}
-          >
-            {teacher.assignments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Ta učitelj še nima dodeljenih predmetov.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border">
-                {teacher.assignments.map((assignment, index) => {
-                  const { class: classRoom, programSubject } = assignment;
-                  const key = [
-                    classRoom.programYear.year.name,
-                    classRoom.label,
-                    programSubject.subject.name,
-                    index,
-                  ].join("-");
-
-                  return (
-                    <li key={key} className="space-y-1 px-3 py-3 text-sm">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="font-medium">
-                          {programSubject.subject.name}
-                        </p>
-                        <Badge variant="outline" className="shrink-0">
-                          {formatHours(programSubject.requiredHours)} h/teden
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {classRoom.programYear.year.name} · razred{" "}
-                        {classRoom.label}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {programSubject.subject.category.name}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+          <CardContent>
+            <TeacherAssignmentsPanel teacher={teacher} showHeader={false} />
           </CardContent>
         </Card>
 
@@ -642,35 +589,14 @@ export default function TeacherDetailPage() {
                         <FieldLabel htmlFor="teacher-additional-activity">
                           Dejavnost
                         </FieldLabel>
-                        <Select
-                          value={field.value || null}
-                          onValueChange={(value) =>
-                            field.onChange(value == null ? "" : String(value))
-                          }
-                          disabled={
-                            isAddingAdditionalHours ||
-                            additionalActivities.length === 0
-                          }
-                          items={activityItems}
-                        >
-                          <SelectTrigger
-                            id="teacher-additional-activity"
-                            className="w-full"
-                            aria-invalid={fieldState.invalid}
-                          >
-                            <SelectValue placeholder="Izberite dejavnost …" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {additionalActivities.map((activity) => (
-                              <SelectItem
-                                key={activity.id}
-                                value={String(activity.id)}
-                              >
-                                {activity.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <AdditionalActivitySelect
+                          id="teacher-additional-activity"
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          activities={additionalActivities}
+                          disabled={isAddingAdditionalHours}
+                          invalid={fieldState.invalid}
+                        />
                         {fieldState.invalid ? (
                           <FieldError errors={[fieldState.error]} />
                         ) : null}
@@ -709,7 +635,7 @@ export default function TeacherDetailPage() {
                   <Button
                     type="submit"
                     disabled={isAddingAdditionalHours}
-                    className="sm:w-auto"
+                    className="w-fit"
                   >
                     <Plus />
                     {isAddingAdditionalHours ? "Dodajanje..." : "Dodaj"}
