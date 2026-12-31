@@ -1,3 +1,7 @@
+export interface CreateAdditionalActivityRequest {
+  name: string;
+}
+
 export interface CreateAdditionalActivityAssignmentRequest {
   teacherId: number;
   additionalActivityId: number;

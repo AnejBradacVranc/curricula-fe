@@ -1,14 +1,17 @@
 import {
+  createAdditionalActivity,
   createAdditionalActivityAssignment,
   deleteAdditionalActivityAssignment,
 } from "@/lib/api";
 import type {
   CreateAdditionalActivityAssignmentRequest,
+  CreateAdditionalActivityRequest,
   DeleteAdditionalActivityAssignmentRequest,
 } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { teacherKeys } from "../teachers/keys";
+import { additionalActivityKeys } from "./keys";
 
 function invalidateTeacherQueries(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -20,6 +23,19 @@ function invalidateTeacherQueries(
     }),
     queryClient.invalidateQueries({ queryKey: teacherKeys.list() }),
   ]);
+}
+
+export function useCreateAdditionalActivity() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateAdditionalActivityRequest) =>
+      createAdditionalActivity(data),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: additionalActivityKeys.lists(),
+      }),
+  });
 }
 
 export function useCreateAdditionalActivityAssignment() {

@@ -47,6 +47,7 @@ export { createClass, deleteClass, getClasses } from "./classes";
 export { assignTeacher, unassignTeacher } from "./assignments";
 export {
   getAdditionalActivities,
+  createAdditionalActivity,
   createAdditionalActivityAssignment,
   deleteAdditionalActivityAssignment,
 } from "./additional-activities";

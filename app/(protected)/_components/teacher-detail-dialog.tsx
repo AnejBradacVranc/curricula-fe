@@ -36,17 +36,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdditionalActivitySelect } from "@/components/additional-activity-select";
 import {
   useCreateAdditionalActivityAssignment,
   useDeleteAdditionalActivityAssignment,
@@ -171,11 +165,6 @@ export function TeacherDetailDialog({
   const removingActivityId = deleteAssignment.isPending
     ? deleteAssignment.variables?.additionalActivityId
     : null;
-
-  const activityItems = additionalActivities.map((activity) => ({
-    value: String(activity.id),
-    label: activity.name,
-  }));
 
   const assignmentsByProgram = buildTeacherAssignmentsByProgram(teacher);
 
@@ -393,38 +382,14 @@ export function TeacherDetailDialog({
                               <FieldLabel htmlFor="additional-activity">
                                 Dejavnost
                               </FieldLabel>
-                              <Select
-                                value={field.value || null}
-                                onValueChange={(value) =>
-                                  field.onChange(
-                                    value == null ? "" : String(value),
-                                  )
-                                }
-                                disabled={
-                                  isSubmitting ||
-                                  additionalActivities.length === 0
-                                }
-                                modal={false}
-                                items={activityItems}
-                              >
-                                <SelectTrigger
-                                  id="additional-activity"
-                                  className="w-full"
-                                  aria-invalid={fieldState.invalid}
-                                >
-                                  <SelectValue placeholder="Izberite dejavnost …" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {additionalActivities.map((activity) => (
-                                    <SelectItem
-                                      key={activity.id}
-                                      value={String(activity.id)}
-                                    >
-                                      {activity.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                              <AdditionalActivitySelect
+                                id="additional-activity"
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                activities={additionalActivities}
+                                disabled={isSubmitting}
+                                invalid={fieldState.invalid}
+                              />
                               {fieldState.invalid ? (
                                 <FieldError errors={[fieldState.error]} />
                               ) : null}

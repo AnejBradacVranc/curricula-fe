@@ -34,15 +34,9 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
+import { AdditionalActivitySelect } from "@/components/additional-activity-select";
 import { FileInput } from "@/components/ui/file-input";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatHours } from "@/lib/curriculum/format-hours";
 import { formatClassLabel } from "@/lib/curriculum/format-year";
@@ -234,11 +228,6 @@ export default function TeacherDetailPage() {
     deleteAdditionalActivityAssignment.isPending
       ? deleteAdditionalActivityAssignment.variables?.additionalActivityId
       : null;
-
-  const activityItems = additionalActivities.map((activity) => ({
-    value: String(activity.id),
-    label: activity.name,
-  }));
 
   if (isLoading) {
     return (
@@ -640,35 +629,14 @@ export default function TeacherDetailPage() {
                         <FieldLabel htmlFor="teacher-additional-activity">
                           Dejavnost
                         </FieldLabel>
-                        <Select
-                          value={field.value || null}
-                          onValueChange={(value) =>
-                            field.onChange(value == null ? "" : String(value))
-                          }
-                          disabled={
-                            isAddingAdditionalHours ||
-                            additionalActivities.length === 0
-                          }
-                          items={activityItems}
-                        >
-                          <SelectTrigger
-                            id="teacher-additional-activity"
-                            className="w-full"
-                            aria-invalid={fieldState.invalid}
-                          >
-                            <SelectValue placeholder="Izberite dejavnost …" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {additionalActivities.map((activity) => (
-                              <SelectItem
-                                key={activity.id}
-                                value={String(activity.id)}
-                              >
-                                {activity.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <AdditionalActivitySelect
+                          id="teacher-additional-activity"
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          activities={additionalActivities}
+                          disabled={isAddingAdditionalHours}
+                          invalid={fieldState.invalid}
+                        />
                         {fieldState.invalid ? (
                           <FieldError errors={[fieldState.error]} />
                         ) : null}
@@ -707,7 +675,7 @@ export default function TeacherDetailPage() {
                   <Button
                     type="submit"
                     disabled={isAddingAdditionalHours}
-                    className="sm:w-auto"
+                    className="w-fit"
                   >
                     <Plus />
                     {isAddingAdditionalHours ? "Dodajanje..." : "Dodaj"}
